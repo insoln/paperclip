@@ -280,6 +280,17 @@ describe("decideQueuedRunStaleness", () => {
     }
   });
 
+  it("lets the addressee of a pending interaction run on an issue it does not own", () => {
+    const wake = { ...baseStalenessFacts(), issueAssigneeAgentId: "other-agent",
+      issueStatus: "in_review", issueExecutionRunId: null, wakeReason: "interaction_pending" };
+    expect(decideQueuedRunStaleness({ ...wake, isPendingInteractionAddresseeWake: true }, NOW))
+      .toEqual({ stale: false });
+    expect(decideQueuedRunStaleness({ ...wake, isPendingInteractionAddresseeWake: false }, NOW))
+      .toMatchObject({ stale: true, errorCode: "issue_assignee_changed" });
+    expect(decideQueuedRunStaleness(wake, NOW))
+      .toMatchObject({ stale: true, errorCode: "issue_assignee_changed" });
+  });
+
   it("keeps a verified response bounded to a blocked task and its current assignee", () => {
     const response = { ...baseStalenessFacts(), isResolvedInteractionContinuation: true,
       issueStatus: "blocked", isDependencyBlockedInteractionResponse: true };
